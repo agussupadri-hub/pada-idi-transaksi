@@ -29,14 +29,14 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platforms;android-35 build-tools;35.0.0'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Create Android project
+      - name: Prepare Android project
         run: |
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/padaidi/transaksi
@@ -72,6 +72,7 @@ jobs:
           plugins {
               id 'com.android.application'
           }
+
           android {
               namespace 'com.padaidi.transaksi'
               compileSdk 35
@@ -111,6 +112,8 @@ jobs:
           import android.os.Bundle;
           import android.webkit.WebView;
           import android.webkit.WebSettings;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebViewClient;
 
           public class MainActivity extends Activity {
               @Override
@@ -118,10 +121,14 @@ jobs:
                   super.onCreate(savedInstanceState);
 
                   WebView webView = new WebView(this);
+
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
-                  webView.setWebViewClient(new android.webkit.WebViewClient());
+                  settings.setDatabaseEnabled(true);
+
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.setWebViewClient(new WebViewClient());
 
                   setContentView(webView);
                   webView.loadUrl("file:///android_asset/index.html");
@@ -130,7 +137,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
