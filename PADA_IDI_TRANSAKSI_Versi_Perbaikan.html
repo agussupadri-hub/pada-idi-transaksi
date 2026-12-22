@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b43">
+<title>PADA IDI TRANSAKSI - Keuangan Usaha</title>
+<style>
+:root{--green:#176b43;--light:#eaf4ee;--ink:#183126;--muted:#64746b;--line:#dce6df;--bg:#f5f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px}header h1{margin:0;font-size:25px;letter-spacing:.5px}header p{margin:4px 0 0;color:#d8eadf;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.k{color:var(--muted);font-size:12px}.v{font-size:21px;font-weight:750;margin-top:5px;overflow-wrap:anywhere}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0 13px}nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);padding:9px 12px;border-radius:20px}
+nav button.active,.primary{background:var(--green);color:white;border-color:var(--green)}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
+label{display:block;font-size:13px;font-weight:650;margin:9px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+button{cursor:pointer;font:inherit}.btn{border:1px solid var(--line);background:white;border-radius:9px;padding:10px 12px;color:var(--ink)}.primary{padding:11px 14px;border-radius:9px;border:0;font-weight:700;width:100%;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:var(--light);color:var(--green);font-size:11px;font-weight:700}
+.danger{color:#b42318}.success{color:var(--green)}.tabscreen{display:none}.tabscreen.show{display:block}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><h1>PADA IDI</h1><p>Sistem Administrasi & Keuangan Penggilingan Padi Keliling</p></header>
+<main>
+<div class="cards">
+ <div class="card"><div class="k">Nilai hasil beras</div><div class="v" id="revenue">Rp0</div></div>
+ <div class="card"><div class="k">Pengeluaran usaha</div><div class="v" id="expenses">Rp0</div></div>
+ <div class="card"><div class="k">Dana gaji terkumpul</div><div class="v" id="wages">Rp0</div></div>
+ <div class="card"><div class="k">Panjar belum dipotong</div><div class="v" id="advances">Rp0</div></div>
+ <div class="card"><div class="k">Stok beras tersedia</div><div class="v" id="stockKg">0 kg</div></div>
+ <div class="card"><div class="k">Penjualan beras</div><div class="v" id="salesTotal">Rp0</div></div>
+ <div class="card"><div class="k">Piutang pelanggan</div><div class="v" id="receivables">Rp0</div></div>
+</div>
+<nav>
+<button class="active" data-tab="home">Ringkasan</button><button data-tab="production">Hasil beras</button><button data-tab="advance">Panjar anggota</button><button data-tab="operational">Operasional</button><button data-tab="members">Anggota</button><button data-tab="payroll">Gajian</button><button data-tab="customers">Pelanggan</button><button data-tab="sales">Penjualan beras</button><button data-tab="debts">Piutang</button><button data-tab="report">Laporan</button><button data-tab="settings">Pengaturan</button>
+</nav>
+<section id="home" class="tabscreen show">
+ <div class="panel"><h2>Aturan gaji PADA IDI</h2>
+ <div class="row"><div><div class="k">Ambang gajian</div><b>1.000 kg beras</b></div><div><div class="k">Bagian gaji</div><b id="wagePercentLabel">25% nilai beras</b></div></div>
+ <p class="hint">Gaji dibagi rata kepada anggota aktif. Panjar boleh diambil sebelum 1 ton dan akan dipotong saat gajian. Jika panjar melebihi gaji, sisanya dibawa ke periode berikutnya.</p><hr>
+ <div class="row"><div><div class="k">Beras terkumpul menuju gajian</div><div class="v" id="kgProgress">0 / 1.000 kg</div></div><div><div class="k">Sisa menuju gajian</div><div class="v" id="kgLeft">1.000 kg</div></div></div>
+ <p id="thresholdMsg" class="pill">Belum mencapai 1 ton</p></div>
+ <div class="panel"><h2>Catatan penting</h2><p class="hint">Data tersimpan di browser/perangkat ini. Gunakan menu Laporan untuk mencetak atau menyimpan CSV sebagai cadangan. Jangan hapus data browser sebelum membuat cadangan.</p></div>
+</section>
+<section id="production" class="tabscreen"><div class="panel"><h2>Tambah hasil beras</h2>
+ <label>Tanggal</label><input type="date" id="pDate">
+ <div class="row"><div><label>Jumlah beras (kg)</label><input type="number" min="1" id="pKg" placeholder="Contoh: 500"></div><div><label>Harga per 50 kg (Rp)</label><input type="number" min="1" id="pPrice" value="630000"></div></div>
+ <p class="hint">Nilai hasil dihitung otomatis: jumlah kg × harga per 50 kg ÷ 50.</p><button class="primary" id="addProduction">Simpan hasil beras</button></div>
+ <div class="panel"><h2>Riwayat hasil beras</h2><div id="productionList"></div></div></section>
+<section id="advance" class="tabscreen"><div class="panel"><h2>Tambah panjar anggota</h2>
+ <label>Anggota</label><select id="aMember"></select><div class="row"><div><label>Tanggal</label><input type="date" id="aDate"></div><div><label>Jumlah panjar (Rp)</label><input type="number" min="1" id="aAmount" placeholder="Contoh: 100000"></div></div>
+ <label>Keterangan (opsional)</label><input id="aNote" placeholder="Contoh: kebutuhan pribadi">
+ <button class="primary" id="addAdvance">Simpan panjar</button></div>
+ <div class="panel"><h2>Saldo panjar anggota</h2><div id="advanceBalances"></div></div>
+ <div class="panel"><h2>Riwayat panjar</h2><div id="advanceList"></div></div></section>
+<section id="operational" class="tabscreen"><div class="panel"><h2>Tambah pengeluaran operasional</h2>
+ <label>Tanggal</label><input type="date" id="eDate">
+ <label>Kategori pengeluaran</label><select id="eCategory"><option>Bensin</option><option>Solar</option><option>Transportasi</option><option>Servis kendaraan/mesin</option><option>Oli dan suku cadang</option><option>Pembelian rol pabrik</option><option>Pembelian saringan pabrik</option><option>Pembelian alat/komponen pabrik lainnya</option><option>Makan/minum saat bekerja</option><option>Biaya operasional lainnya</option></select>
+ <label>Jumlah pengeluaran (Rp)</label><input type="number" min="1" id="eAmount" placeholder="Contoh: 150000">
+ <label>Keterangan (opsional)</label><input id="eNote" placeholder="Contoh: isi solar untuk operasional hari ini">
+ <button class="primary" id="addExpense">Simpan pengeluaran</button></div>
+ <div class="panel"><h2>Riwayat pengeluaran operasional</h2><div id="expenseList"></div></div></section>
+<section id="members" class="tabscreen"><div class="panel"><h2>Data anggota (maksimal 3)</h2><p class="hint">Ubah nama sesuai anggota yang bekerja. Kosongkan nama jika slot belum digunakan.</p>
+ <div id="memberInputs"></div><button class="primary" id="saveMembers">Simpan nama anggota</button></div></section>
+<section id="payroll" class="tabscreen"><div class="panel"><h2>Perhitungan gajian</h2><div class="row"><div><div class="k">Total kg periode berjalan</div><div class="v" id="payKg">0 kg</div></div><div><div class="k">Nilai hasil periode</div><div class="v" id="payValue">Rp0</div></div></div><hr>
+ <div class="row"><div><div class="k">Dana gaji (25%)</div><div class="v success" id="payPool">Rp0</div></div><div><div class="k">Gaji kotor per anggota</div><div class="v" id="payEach">Rp0</div></div></div>
+ <p class="hint" id="payHint">Gajian tersedia setelah hasil beras mencapai minimal 1.000 kg.</p><button class="primary" id="runPayroll">Proses gajian & potong panjar</button></div>
+ <div class="panel"><h2>Riwayat gajian</h2><div id="payrollList"></div></div></section>
+
+<section id="customers" class="tabscreen">
+ <div class="panel"><h2>Tambah data pelanggan</h2>
+  <label>Nama pelanggan</label><input id="cName" placeholder="Nama pelanggan">
+  <div class="row"><div><label>Nomor telepon (opsional)</label><input id="cPhone" placeholder="08..."></div><div><label>Alamat (opsional)</label><input id="cAddress" placeholder="Alamat pelanggan"></div></div>
+  <label>Catatan (opsional)</label><input id="cNote" placeholder="Catatan pelanggan">
+  <button class="primary" id="addCustomer">Simpan pelanggan</button>
+ </div>
+ <div class="panel"><h2>Daftar pelanggan</h2><div id="customerList"></div></div>
+</section>
+<section id="sales" class="tabscreen">
+ <div class="panel"><h2>Catat penjualan beras</h2>
+  <label>Tanggal penjualan</label><input type="date" id="sDate">
+  <label>Pelanggan</label><select id="sCustomer"></select>
+  <div class="row"><div><label>Jumlah terjual (kg)</label><input type="number" min="1" id="sKg" placeholder="Contoh: 50"></div><div><label>Harga jual per 50 kg (Rp)</label><input type="number" min="1" id="sPrice" value="630000"></div></div>
+  <div class="row"><div><label>Uang diterima sekarang (Rp)</label><input type="number" min="0" id="sPaid" placeholder="Kosongkan jika belum bayar"></div><div><label>Metode pembayaran</label><select id="sMethod"><option>Tunai</option><option>Transfer</option><option>Tempo / belum lunas</option></select></div></div>
+  <p class="hint">Nilai penjualan dihitung dari kg × harga per 50 kg ÷ 50. Jika pembayaran kurang dari total, sisanya otomatis menjadi piutang pelanggan.</p>
+  <button class="primary" id="addSale">Simpan penjualan</button>
+ </div>
+ <div class="panel"><h2>Riwayat penjualan</h2><div id="salesList"></div></div>
+</section>
+<section id="debts" class="tabscreen">
+ <div class="panel"><h2>Catat pembayaran piutang</h2>
+  <label>Pilih piutang pelanggan</label><select id="dSale"></select>
+  <div class="row"><div><label>Tanggal pembayaran</label><input type="date" id="dDate"></div><div><label>Jumlah dibayar (Rp)</label><input type="number" min="1" id="dAmount" placeholder="Jumlah pembayaran"></div></div>
+  <label>Keterangan (opsional)</label><input id="dNote" placeholder="Tunai / transfer / keterangan">
+  <button class="primary" id="addDebtPayment">Simpan pembayaran</button>
+ </div>
+ <div class="panel"><h2>Daftar piutang berjalan</h2><div id="debtList"></div></div>
+ <div class="panel"><h2>Riwayat pembayaran piutang</h2><div id="debtPaymentList"></div></div>
+</section>
+
+<section id="report" class="tabscreen"><div class="panel"><h2>Laporan bulanan & tahunan</h2>
+ <div class="row"><div><label>Jenis laporan</label><select id="reportType"><option value="month">Bulanan</option><option value="year">Tahunan</option></select></div><div><label>Tahun</label><input type="number" id="reportYear" min="2000" max="2100"></div></div>
+ <div id="monthPickerWrap"><label>Bulan</label><select id="reportMonth"><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+ <button class="primary" id="applyReport">Tampilkan laporan</button><hr><div id="reportSummary"></div><div class="panel" style="padding:10px;margin-top:12px"><h2>Grafik perkembangan usaha</h2><div id="monthlyChart"></div></div><div class="actions"><button class="btn" id="csvBtn">Unduh CSV</button><button class="btn" id="printBtn">Cetak laporan</button></div></div>
+ <div class="panel"><h2>Cadangan data</h2><p class="hint">Unduh data JSON untuk menyimpan salinan seluruh catatan. File ini dapat disimpan di HP.</p><button class="primary" id="backupBtn">Unduh cadangan data</button><label>Pulihkan dari file cadangan JSON</label><input type="file" id="restoreFile" accept="application/json"></div>
+ <div class="panel"><button class="btn danger" id="resetBtn">Hapus semua data aplikasi</button><p class="hint">Tindakan ini tidak dapat dibatalkan. Unduh cadangan terlebih dahulu.</p></div></section>
+
+<section id="settings" class="tabscreen">
+ <div class="panel"><h2>Pengaturan usaha</h2>
+  <label>Persentase dana gaji anggota (%)</label>
+  <input type="number" id="wagePercent" min="0" max="100" step="0.1" value="25">
+  <p class="hint">Persentase ini berlaku untuk siklus gajian berikutnya. Persentase yang sudah dipakai pada riwayat gajian tidak berubah.</p>
+  <button class="primary" id="saveSettings">Simpan pengaturan</button>
+ </div>
+ <div class="panel"><h2>Aturan siklus gajian</h2>
+  <p class="hint">Gajian diproses setiap 1.000 kg. Jika produksi lebih dari 1.000 kg, hanya 1.000 kg yang dihitung pada proses tersebut dan sisanya tetap tersimpan untuk siklus berikutnya.</p>
+ </div>
+</section>
+</main>
+<script>
+const KEY='padaidi_finance_v1';
+const blank=()=>({members:['Anggota 1','Anggota 2',''],productions:[],advances:[],payrolls:[],expenses:[],customers:[],sales:[],debtPayments:[]});
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){db=blank()}
+db.customers=db.customers||[];db.sales=db.sales||[];db.debtPayments=db.debtPayments||[];db.members=db.members||['Anggota 1','Anggota 2',''];db.productions=db.productions||[];db.advances=db.advances||[];db.payrolls=db.payrolls||[];db.expenses=db.expenses||[];db.settings=db.settings||{wagePercent:25};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));render();return true}catch(e){alert('Penyimpanan gagal. Ruang penyimpanan mungkin penuh. Segera buat cadangan data.');return false}};
+const rupiah=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const today=()=>{const d=new Date();const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`};
+['pDate','aDate','eDate','sDate','dDate'].forEach(id=>document.getElementById(id).value=today());
+document.getElementById('reportYear').value=new Date().getFullYear();
+document.getElementById('reportMonth').value=String(new Date().getMonth()+1).padStart(2,'0');
+function active(){return db.members.map((n,i)=>({name:n.trim(),i})).filter(x=>x.name)}
+function pendingKg(){return db.productions.reduce((s,x)=>s+x.kg,0)}
+function pendingValue(){return db.productions.reduce((s,x)=>s+x.kg*x.price/50,0)}
+function totalProducedKg(){return db.productions.reduce((s,x)=>s+Number(x.kg||0),0)+db.payrolls.reduce((s,x)=>s+Number(x.kg||0),0)}
+function totalSoldKg(){return db.sales.reduce((s,x)=>s+Number(x.kg||0),0)}
+function stockKg(){return Math.max(0,totalProducedKg()-totalSoldKg())}
+function saleValue(x){return Number(x.kg||0)*Number(x.price||0)/50}
+function saleOutstanding(x){return Math.max(0,saleValue(x)-Number(x.paid||0))}
+function customerName(id){return db.customers.find(c=>String(c.id)===String(id))?.name||'Pelanggan dihapus'}
+
+function outstanding(i){return db.advances.filter(x=>x.member===i).reduce((s,x)=>s+x.amount,0)}
+function isAssetExpense(x){return /Pembelian rol pabrik|Pembelian saringan pabrik|Pembelian alat\/komponen pabrik lainnya|Pembelian mesin/i.test(x.category)}
+function operationalTotal(){return db.expenses.filter(x=>!isAssetExpense(x)).reduce((s,x)=>s+x.amount,0)}
+function assetTotal(){return db.expenses.filter(isAssetExpense).reduce((s,x)=>s+x.amount,0)}
+
+function renderMonthlyChart(){
+ const year=String(document.getElementById('reportYear').value||new Date().getFullYear());
+ const names=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ const rows=names.map((name,i)=>{
+   const ym=year+'-'+String(i+1).padStart(2,'0');
+   const revenue=db.payrolls.filter(x=>(x.date||'').slice(0,7)===ym).reduce((s,x)=>s+(x.value||0),0)
+     +db.productions.filter(x=>(x.date||'').slice(0,7)===ym).reduce((s,x)=>s+x.kg*x.price/50,0);
+   const ops=db.expenses.filter(x=>(x.date||'').slice(0,7)===ym&&!isAssetExpense(x)).reduce((s,x)=>s+x.amount,0);
+   const assets=db.expenses.filter(x=>(x.date||'').slice(0,7)===ym&&isAssetExpense(x)).reduce((s,x)=>s+x.amount,0);
+   const wages=db.payrolls.filter(x=>(x.date||'').slice(0,7)===ym).reduce((s,x)=>s+(x.pool||0),0);
+   return {name,revenue,ops,assets,wages,net:revenue-ops-wages};
+ });
+ const max=Math.max(1,...rows.map(x=>Math.max(x.revenue,x.ops+x.wages+x.assets)));
+ document.getElementById('monthlyChart').innerHTML=
+  '<div style="display:flex;gap:8px;align-items:flex-end;height:150px;padding:8px 2px 0;border-bottom:1px solid var(--line)">'+
+  rows.map(x=>'<div title="'+x.name+': pendapatan '+rupiah(x.revenue)+', operasional '+rupiah(x.ops)+', investasi '+rupiah(x.assets)+'" style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><div style="width:100%;max-width:24px;height:'+Math.max(x.revenue?3:0,x.revenue/max*112)+'px;background:#176b43;border-radius:5px 5px 0 0"></div><span style="font-size:10px;color:var(--muted)">'+x.name+'</span></div>').join('')+
+  '</div><div class="hint" style="margin-top:8px">Batang hijau menunjukkan nilai pendapatan per bulan untuk '+year+'. Rincian biaya operasional, gaji, dan investasi ditampilkan pada laporan di atas.</div>'+
+  '<div style="overflow:auto;margin-top:8px"><table><thead><tr><th>Bulan</th><th>Pendapatan</th><th>Operasional</th><th>Investasi</th><th>Perkiraan sisa*</th></tr></thead><tbody>'+
+  rows.map(x=>'<tr><td>'+x.name+'</td><td>'+rupiah(x.revenue)+'</td><td>'+rupiah(x.ops)+'</td><td>'+rupiah(x.assets)+'</td><td>'+rupiah(x.net)+'</td></tr>').join('')+
+  '</tbody></table></div><p class="hint">*Perkiraan sisa = pendapatan − biaya operasional − gaji. Investasi/peralatan ditampilkan terpisah dan tidak dikurangkan dalam angka ini.</p>';
+}
+
+function render(){
+ const kg=pendingKg(),val=pendingValue(),pct=Number(db.settings.wagePercent??25),pool=val*pct/100,allVal=db.productions.reduce((s,x)=>s+x.kg*x.price/50,0);
+ const exp=db.expenses.reduce((s,x)=>s+x.amount,0);
+ document.getElementById('revenue').textContent=rupiah(allVal);
+ document.getElementById('expenses').textContent=rupiah(exp);
+ document.getElementById('wages').textContent=rupiah(db.payrolls.reduce((s,x)=>s+x.pool,0));
+ document.getElementById('advances').textContent=rupiah(db.members.reduce((s,n,i)=>s+outstanding(i),0));
+ document.getElementById('stockKg').textContent=stockKg().toLocaleString('id-ID')+' kg';
+ document.getElementById('salesTotal').textContent=rupiah(db.sales.reduce((s,x)=>s+saleValue(x),0));
+ document.getElementById('receivables').textContent=rupiah(db.sales.reduce((s,x)=>s+saleOutstanding(x),0));
+ document.getElementById('sCustomer').innerHTML=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')||'<option value="">Tambahkan pelanggan dulu</option>';
+ document.getElementById('dSale').innerHTML=db.sales.filter(x=>saleOutstanding(x)>0).map(x=>`<option value="${x.id}">${esc(customerName(x.customerId))} — ${x.date} — sisa ${rupiah(saleOutstanding(x))}</option>`).join('')||'<option value="">Tidak ada piutang berjalan</option>';
+ document.getElementById('customerList').innerHTML=table(db.customers.map(c=>[esc(c.name),esc(c.phone||'-'),esc(c.address||'-'),rupiah(db.sales.filter(x=>String(x.customerId)===String(c.id)).reduce((a,x)=>a+saleOutstanding(x),0)),esc(c.note||'-')]),['Pelanggan','Telepon','Alamat','Piutang','Catatan']);
+ document.getElementById('salesList').innerHTML=table(db.sales.slice().reverse().map(x=>[x.date,esc(customerName(x.customerId)),x.kg.toLocaleString('id-ID')+' kg',rupiah(saleValue(x)),rupiah(x.paid||0),rupiah(saleOutstanding(x)),esc(x.method||'-')]),['Tanggal','Pelanggan','Jumlah','Total','Dibayar','Sisa','Metode']);
+ document.getElementById('debtList').innerHTML=table(db.sales.filter(x=>saleOutstanding(x)>0).map(x=>[x.date,esc(customerName(x.customerId)),rupiah(saleValue(x)),rupiah(x.paid||0),'<b>'+rupiah(saleOutstanding(x))+'</b>']),['Tanggal','Pelanggan','Total','Dibayar','Sisa piutang']);
+ document.getElementById('debtPaymentList').innerHTML=table(db.debtPayments.slice().reverse().map(x=>[x.date,esc(customerName(x.customerId)),rupiah(x.amount),esc(x.note||'-')]),['Tanggal','Pelanggan','Pembayaran','Catatan']);
+
+ document.getElementById('kgProgress').textContent=kg.toLocaleString('id-ID')+' / 1.000 kg';
+ document.getElementById('kgLeft').textContent=Math.max(0,1000-kg).toLocaleString('id-ID')+' kg';
+ document.getElementById('thresholdMsg').textContent=kg>=1000?'Target 1 ton tercapai — gajian tersedia':'Belum mencapai 1 ton';
+ document.getElementById('thresholdMsg').className='pill '+(kg>=1000?'success':'');
+ document.getElementById('payKg').textContent=kg.toLocaleString('id-ID')+' kg';
+ document.getElementById('payValue').textContent=rupiah(val);
+ document.getElementById('payPool').textContent=rupiah(pool);document.getElementById('wagePercentLabel').textContent=pct+'% nilai beras';document.getElementById('wagePercent').value=pct;
+ document.getElementById('payEach').textContent=active().length?rupiah(pool/active().length):rupiah(0);
+ document.getElementById('payHint').textContent=kg>=1000?'Target tercapai. Periksa anggota dan panjar sebelum memproses gajian.':'Gajian tersedia setelah hasil beras mencapai minimal 1.000 kg.';
+ const opts=active().map(x=>`<option value="${x.i}">${esc(x.name)}</option>`).join('');
+ document.getElementById('aMember').innerHTML=opts||'<option value="">Tambahkan anggota dulu</option>';
+ document.getElementById('memberInputs').innerHTML=db.members.map((n,i)=>`<label>Anggota ${i+1}${i===2?' (opsional)':''}</label><input data-member="${i}" value="${esc(n)}" placeholder="Nama anggota ${i+1}">`).join('');
+ document.getElementById('productionList').innerHTML=table(db.productions.map(x=>[x.date,x.kg.toLocaleString('id-ID')+' kg',rupiah(x.price),rupiah(x.kg*x.price/50)]),['Tanggal','Beras','Harga/50 kg','Nilai']);
+ document.getElementById('advanceBalances').innerHTML=active().map(x=>`<p><b>${esc(x.name)}</b><br><span class="danger">${rupiah(outstanding(x.i))}</span></p>`).join('')||'Belum ada anggota.';
+ document.getElementById('advanceList').innerHTML=table(db.advances.map(x=>[x.date,esc(db.members[x.member]||'Anggota'),rupiah(x.amount),esc(x.note||'-')]),['Tanggal','Anggota','Panjar','Catatan']);
+ document.getElementById('expenseList').innerHTML=table(db.expenses.map(x=>[x.date,esc(isAssetExpense(x)?'Investasi/peralatan':'Operasional'),esc(x.category),rupiah(x.amount),esc(x.note||'-')]),['Tanggal','Jenis','Kategori','Jumlah','Keterangan']);
+ document.getElementById('payrollList').innerHTML=table(db.payrolls.map(x=>[x.date,x.kg+' kg',rupiah(x.pool),(x.percent??25)+'%',x.details.map(d=>esc(d.name)+': '+rupiah(d.net)).join('<br>')]),['Tanggal','Beras','Dana gaji','Persentase','Gaji bersih']);
+ const periodType=document.getElementById('reportType').value;
+ const year=document.getElementById('reportYear').value;
+ const month=document.getElementById('reportMonth').value;
+ const inPeriod=d=>!!d && (periodType==='year'?d.slice(0,4)===year:d.slice(0,7)===year+'-'+month);
+ const completed=db.payrolls.filter(x=>inPeriod(x.date));
+ const pending=db.productions.filter(x=>inPeriod(x.date));
+ const reportRevenue=completed.reduce((s,x)=>s+(x.value||0),0)+pending.reduce((s,x)=>s+x.kg*x.price/50,0);
+ const reportKg=completed.reduce((s,x)=>s+x.kg,0)+pending.reduce((s,x)=>s+x.kg,0);
+ const reportOps=db.expenses.filter(x=>inPeriod(x.date)&&!isAssetExpense(x)).reduce((s,x)=>s+x.amount,0);
+ const reportAssets=db.expenses.filter(x=>inPeriod(x.date)&&isAssetExpense(x)).reduce((s,x)=>s+x.amount,0);
+ const reportWages=completed.reduce((s,x)=>s+x.pool,0);
+ const reportAdvances=db.advances.filter(x=>inPeriod(x.date)).reduce((s,x)=>s+x.amount,0);
+ const reportSales=db.sales.filter(x=>inPeriod(x.date)).reduce((s,x)=>s+saleValue(x),0);
+ const reportSalePaid=db.sales.filter(x=>inPeriod(x.date)).reduce((s,x)=>s+Number(x.paid||0),0);
+ const reportDebtPaid=db.debtPayments.filter(x=>inPeriod(x.date)).reduce((s,x)=>s+x.amount,0);
+
+ const label=periodType==='year'?'Tahun '+year:document.getElementById('reportMonth').selectedOptions[0].text+' '+year;
+ document.getElementById('reportSummary').innerHTML=`<h3>${label}</h3><p>Nilai hasil beras: <b>${rupiah(reportRevenue)}</b></p><p>Total hasil beras: <b>${reportKg.toLocaleString('id-ID')} kg</b></p><p>Biaya operasional rutin: <b>${rupiah(reportOps)}</b></p><p>Pembelian aset/peralatan pabrik: <b>${rupiah(reportAssets)}</b></p><p>Gaji anggota dibayarkan: <b>${rupiah(reportWages)}</b></p><p>Panjar yang diambil pada periode ini: <b>${rupiah(reportAdvances)}</b></p><p>Penjualan beras: <b>${rupiah(reportSales)}</b></p><p>Pembayaran penjualan diterima: <b>${rupiah(reportSalePaid+reportDebtPaid)}</b></p><p>Piutang dari transaksi periode ini: <b>${rupiah(Math.max(0,reportSales-reportSalePaid))}</b></p><p>Perkiraan sisa hasil setelah biaya operasional dan gaji: <b>${rupiah(reportRevenue-reportOps-reportWages)}</b></p><p>Total arus kas keluar (operasional + aset): <b>${rupiah(reportOps+reportAssets)}</b></p><p class="hint">Laporan mengelompokkan hasil berdasarkan tanggal gajian untuk hasil yang sudah diproses, serta tanggal transaksi untuk hasil yang belum digajikan dan pengeluaran. Pembelian aset dipisahkan dari biaya rutin. Perkiraan sisa belum memperhitungkan penyusutan aset atau biaya yang belum dicatat.</p>`;
+ renderMonthlyChart();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(rows,heads){if(!rows.length)return'<p class="hint">Belum ada catatan.</p>';return'<div style="overflow:auto"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tabscreen').forEach(x=>x.classList.remove('show'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('show');render()});
+document.getElementById('reportType').onchange=()=>{document.getElementById('monthPickerWrap').classList.toggle('hidden',document.getElementById('reportType').value==='year');render()};
+document.getElementById('applyReport').onclick=()=>render();
+document.getElementById('addProduction').onclick=()=>{let kg=Number(pKg.value),price=Number(pPrice.value);if(!kg||kg<1||!price||price<1)return alert('Isi jumlah kg dan harga beras dengan benar.');db.productions.push({date:pDate.value,kg,price});pKg.value='';save();alert('Hasil beras berhasil disimpan.')};
+document.getElementById('addAdvance').onclick=()=>{let member=Number(aMember.value),amount=Number(aAmount.value);if(!active().some(x=>x.i===member)||!amount||amount<1)return alert('Pilih anggota dan isi jumlah panjar.');db.advances.push({date:aDate.value,member,amount,note:aNote.value});aAmount.value='';aNote.value='';save();alert('Panjar berhasil dicatat.')};
+document.getElementById('addExpense').onclick=()=>{let amount=Number(eAmount.value);if(!amount||amount<1)return alert('Isi jumlah pengeluaran dengan benar.');db.expenses.push({date:eDate.value,category:eCategory.value,amount,note:eNote.value});eAmount.value='';eNote.value='';save();alert('Pengeluaran operasional berhasil dicatat.')};
+document.getElementById('saveMembers').onclick=()=>{document.querySelectorAll('[data-member]').forEach(x=>db.members[Number(x.dataset.member)]=x.value.trim());save();alert('Data anggota disimpan.')};
+document.getElementById('runPayroll').onclick=()=>{
+  const availableKg=pendingKg(),people=active(),threshold=1000;
+  if(availableKg<threshold)return alert('Belum mencapai 1.000 kg. Panjar tetap dicatat dan dibawa ke gajian berikutnya.');
+  if(!people.length)return alert('Isi nama anggota terlebih dahulu.');
+  // Proses tepat 1.000 kg; kelebihan produksi tetap tersimpan untuk siklus berikutnya.
+  let remaining=threshold,cycleValue=0;
+  const kept=[];
+  for(const item of db.productions){
+    const itemKg=Number(item.kg||0);
+    const take=Math.min(itemKg,remaining);
+    if(take>0){cycleValue+=take*Number(item.price||0)/50;remaining-=take;}
+    const leftover=itemKg-take;
+    if(leftover>0)kept.push({...item,kg:leftover});
+  }
+  const pct=Number(db.settings.wagePercent??25);
+  const pool=cycleValue*pct/100,each=pool/people.length;
+  if(!confirm(`Proses gajian 1.000 kg?\\nDana hasil: ${rupiah(cycleValue)}\\nPersentase gaji: ${pct}%\\nDana gaji: ${rupiah(pool)}\\nPer anggota: ${rupiah(each)}\\nPanjar akan dipotong dari gaji.`))return;
+  const details=people.map(person=>{
+    const bal=outstanding(person.i),deduct=Math.min(bal,each),net=each-deduct;
+    let remainCut=deduct;
+    db.advances.forEach(a=>{if(a.member===person.i&&remainCut>0){const cut=Math.min(a.amount,remainCut);a.amount-=cut;remainCut-=cut;}});
+    return {name:person.name,gross:each,deduct,net,carry:Math.max(0,bal-deduct)};
+  });
+  db.payrolls.push({date:today(),kg:threshold,value:cycleValue,pool,percent:pct,details});
+  db.productions=kept;
+  save();alert('Gajian 1.000 kg berhasil diproses. Sisa produksi tetap tersimpan untuk siklus berikutnya.');
+};
+
+document.getElementById('addCustomer').onclick=()=>{
+ const name=cName.value.trim();if(!name)return alert('Isi nama pelanggan.');
+ db.customers.push({id:Date.now(),name,phone:cPhone.value.trim(),address:cAddress.value.trim(),note:cNote.value.trim()});
+ cName.value='';cPhone.value='';cAddress.value='';cNote.value='';save();alert('Pelanggan berhasil disimpan.');
+};
+document.getElementById('addSale').addEventListener('click',function(){
+ const kg=Number(document.getElementById('sKg').value);
+ const price=Number(document.getElementById('sPrice').value);
+ const customerId=document.getElementById('sCustomer').value;
+ const date=document.getElementById('sDate').value||today();
+ const paidValue=Number(document.getElementById('sPaid').value)||0;
+ const method=document.getElementById('sMethod').value;
+ if(!customerId||!db.customers.some(c=>String(c.id)===String(customerId))){alert('Tambahkan dan pilih pelanggan terlebih dahulu.');return;}
+ if(!Number.isFinite(kg)||kg<1||!Number.isFinite(price)||price<1){alert('Isi jumlah kg dan harga jual dengan benar.');return;}
+ const available=stockKg();
+ if(kg>available){alert('Stok beras tidak mencukupi. Stok tersedia: '+available.toLocaleString('id-ID')+' kg.');return;}
+ const total=kg*price/50;
+ const paid=Math.max(0,Math.min(total,paidValue));
+ if(!confirm(`Simpan penjualan ${kg} kg kepada ${customerName(customerId)}?\nTotal: ${rupiah(total)}\nDibayar: ${rupiah(paid)}\nPiutang: ${rupiah(total-paid)}`))return;
+ db.sales.push({id:Date.now(),date,customerId,kg,price,paid,method});
+ if(!save())return;
+ document.getElementById('sKg').value='';
+ document.getElementById('sPaid').value='';
+ alert('Penjualan beras berhasil dicatat.');
+});
+document.getElementById('addDebtPayment').onclick=()=>{
+ const sale=db.sales.find(x=>String(x.id)===String(dSale.value)),amount=Number(dAmount.value);
+ if(!sale)return alert('Pilih piutang yang masih berjalan.');
+ if(!amount||amount<1)return alert('Isi jumlah pembayaran.');
+ const remain=saleOutstanding(sale);if(amount>remain)return alert('Pembayaran melebihi sisa piutang '+rupiah(remain)+'.');
+ sale.paid=Number(sale.paid||0)+amount;
+ db.debtPayments.push({date:dDate.value,customerId:sale.customerId,saleId:sale.id,amount,note:dNote.value});
+ dAmount.value='';dNote.value='';save();alert('Pembayaran piutang berhasil dicatat.');
+};
+
+function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500)}
+document.getElementById('backupBtn').onclick=()=>download('cadangan-pada-idi.json',JSON.stringify(db,null,2),'application/json');
+document.getElementById('restoreFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.members||!d.productions||!d.advances||!d.payrolls)throw 0;db=d;db.customers=db.customers||[];db.sales=db.sales||[];db.debtPayments=db.debtPayments||[];db.expenses=db.expenses||[];db.settings=db.settings||{wagePercent:25};save();alert('Cadangan berhasil dipulihkan.')}catch(_){alert('File cadangan tidak valid.')}};r.readAsText(f)};
+document.getElementById('csvBtn').onclick=()=>{let lines=[['Jenis','Tanggal','Anggota','Jumlah/Detail'],...db.productions.map(x=>['Hasil beras',x.date,'',`${x.kg} kg; ${rupiah(x.kg*x.price/50)}`]),...db.advances.map(x=>['Panjar',x.date,db.members[x.member],rupiah(x.amount)]),...db.expenses.map(x=>[isAssetExpense(x)?'Investasi/peralatan: '+x.category:'Operasional: '+x.category,x.date,'',`${rupiah(x.amount)}; ${x.note||''}`]),...db.sales.map(x=>['Penjualan beras',x.date,customerName(x.customerId),`${x.kg} kg; total ${rupiah(saleValue(x))}; dibayar ${rupiah(x.paid||0)}; piutang ${rupiah(saleOutstanding(x))}`]),...db.debtPayments.map(x=>['Pembayaran piutang',x.date,customerName(x.customerId),rupiah(x.amount)]),...db.payrolls.flatMap(x=>x.details.map(d=>['Gajian',x.date,d.name,`Kotor ${rupiah(d.gross)}; potongan ${rupiah(d.deduct)}; bersih ${rupiah(d.net)}`]))];download('laporan-pada-idi.csv','\ufeff'+lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+document.getElementById('printBtn').onclick=()=>window.print();
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Yakin ingin menghapus SEMUA data PADA IDI dari perangkat ini?')){db=blank();save()}};
+document.getElementById('saveSettings').onclick=()=>{
+ const pct=Number(document.getElementById('wagePercent').value);
+ if(!Number.isFinite(pct)||pct<0||pct>100)return alert('Persentase harus antara 0 sampai 100.');
+ db.settings=db.settings||{};db.settings.wagePercent=pct;save();alert('Pengaturan persentase gaji berhasil disimpan.');
+};
+render();
+</script></body></html>
