@@ -265,16 +265,58 @@ document.getElementById('addCustomer').onclick=()=>{
  db.customers.push({id:Date.now(),name,phone:cPhone.value.trim(),address:cAddress.value.trim(),note:cNote.value.trim()});
  cName.value='';cPhone.value='';cAddress.value='';cNote.value='';save();alert('Pelanggan berhasil disimpan.');
 };
-document.getElementById('addSale').onclick=()=>{
- const kg=Number(sKg.value),price=Number(sPrice.value),customerId=sCustomer.value;
- if(!customerId||!db.customers.some(c=>String(c.id)===String(customerId)))return alert('Tambahkan dan pilih pelanggan terlebih dahulu.');
- if(!kg||kg<1||!price||price<1)return alert('Isi jumlah dan harga jual dengan benar.');
- if(kg>stockKg())return alert('Stok beras tidak mencukupi. Stok tersedia: '+stockKg().toLocaleString('id-ID')+' kg.');
- const total=kg*price/50,paid=Math.max(0,Math.min(total,Number(sPaid.value)||0));
- if(!confirm(`Simpan penjualan ${kg} kg kepada ${customerName(customerId)}?\\nTotal: ${rupiah(total)}\\nDibayar: ${rupiah(paid)}\\nPiutang: ${rupiah(total-paid)}`))return;
- db.sales.push({id:Date.now(),date:sDate.value,customerId,kg,price,paid,method:sMethod.value});
- sKg.value='';sPaid.value='';save();alert('Penjualan beras berhasil dicatat.');
-};
+document.getElementById('addSale').addEventListener('click', function () {
+  const kg = Number(document.getElementById('sKg').value);
+  const price = Number(document.getElementById('sPrice').value);
+  const customerId = document.getElementById('sCustomer').value;
+  const paidInput = document.getElementById('sPaid').value;
+  const paidValue = Number(paidInput) || 0;
+  const method = document.getElementById('sMethod').value;
+  const date = document.getElementById('sDate').value;
+
+  if (!customerId || !db.customers.some(c => String(c.id) === String(customerId))) {
+    alert('Tambahkan dan pilih pelanggan terlebih dahulu.');
+    return;
+  }
+
+  if (!date || !kg || kg < 1 || !price || price < 1) {
+    alert('Periksa tanggal, jumlah kg, dan harga jual.');
+    return;
+  }
+
+  if (kg > stockKg()) {
+    alert('Stok beras tidak mencukupi. Stok tersedia: ' +
+      stockKg().toLocaleString('id-ID') + ' kg.');
+    return;
+  }
+
+  const total = kg * price / 50;
+  const paid = Math.max(0, Math.min(total, paidValue));
+
+  if (!confirm(
+    `Simpan penjualan ${kg} kg kepada ${customerName(customerId)}?\n` +
+    `Total: ${rupiah(total)}\n` +
+    `Dibayar: ${rupiah(paid)}\n` +
+    `Piutang: ${rupiah(total - paid)}`
+  )) return;
+
+  db.sales.push({
+    id: Date.now(),
+    date,
+    customerId,
+    kg,
+    price,
+    paid,
+    method
+  });
+
+  save();
+
+  document.getElementById('sKg').value = '';
+  document.getElementById('sPaid').value = '';
+
+  alert('Penjualan beras berhasil dicatat.');
+});
 document.getElementById('addDebtPayment').onclick=()=>{
  const sale=db.sales.find(x=>String(x.id)===String(dSale.value)),amount=Number(dAmount.value);
  if(!sale)return alert('Pilih piutang yang masih berjalan.');
