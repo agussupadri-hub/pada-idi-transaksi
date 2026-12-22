@@ -129,7 +129,7 @@ db.customers=db.customers||[];db.sales=db.sales||[];db.debtPayments=db.debtPayme
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
 const rupiah=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
-['pDate','aDate','eDate'].forEach(id=>document.getElementById(id).value=today());
+['pDate','aDate','eDate','sDate','dDate'].forEach(id=>document.getElementById(id).value=today());
 document.getElementById('reportYear').value=new Date().getFullYear();
 document.getElementById('reportMonth').value=String(new Date().getMonth()+1).padStart(2,'0');
 function active(){return db.members.map((n,i)=>({name:n.trim(),i})).filter(x=>x.name)}
